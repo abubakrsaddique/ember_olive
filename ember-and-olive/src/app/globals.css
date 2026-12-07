@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Map theme variables (set in src/theme/theme.ts) to Tailwind tokens. */
+@theme inline {
+  --color-background: var(--theme-color-background);
+  --color-surface: var(--theme-color-surface);
+  --color-surface-alt: var(--theme-color-surface-alt);
+  --color-foreground: var(--theme-color-foreground);
+  --color-muted: var(--theme-color-muted);
+  --color-border: var(--theme-color-border);
+
+  --color-primary: var(--theme-color-primary);
+  --color-primary-hover: var(--theme-color-primary-hover);
+  --color-primary-foreground: var(--theme-color-primary-foreground);
+
+  --color-secondary: var(--theme-color-secondary);
+  --color-secondary-foreground: var(--theme-color-secondary-foreground);
+
+  --color-accent: var(--theme-color-accent);
+  --color-accent-foreground: var(--theme-color-accent-foreground);
+
+  --color-dark: var(--theme-color-dark);
+  --color-dark-foreground: var(--theme-color-dark-foreground);
+
+  --font-display: var(--next-font-display), Georgia, serif;
+  --font-body: var(--next-font-body), system-ui, sans-serif;
+
+  --radius-theme-sm: var(--theme-radius-sm);
+  --radius-theme-md: var(--theme-radius-md);
+  --radius-theme-lg: var(--theme-radius-lg);
+
+  --shadow-soft: var(--theme-shadow-soft);
+  --shadow-glow: var(--theme-shadow-glow);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: var(--theme-heading-tracking);
+  }
+  ::selection {
+    background: var(--theme-color-primary);
+    color: var(--theme-color-primary-foreground);
+  }
+}
