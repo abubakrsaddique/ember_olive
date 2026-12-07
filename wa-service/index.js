@@ -18,15 +18,34 @@ let isReady = false;
 //   },
 // });
 
+// const client = new Client({
+//   authStrategy: new LocalAuth({ dataPath: "./.wwebjs_auth" }),
+//   puppeteer: {
+//     headless: true,
+//     executablePath: process.env.CHROME_PATH || undefined,
+//     args: [
+//       "--no-sandbox",
+//       "--disable-setuid-sandbox",
+//       "--disable-dev-shm-usage",
+//     ],
+//   },
+// });
 const client = new Client({
   authStrategy: new LocalAuth({ dataPath: "./.wwebjs_auth" }),
+  webVersionCache: {
+    type: "remote",
+    remotePath:
+      "https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/WA_VERSION.html",
+  },
   puppeteer: {
     headless: true,
     executablePath: process.env.CHROME_PATH || undefined,
+    timeout: 120000,
     args: [
       "--no-sandbox",
       "--disable-setuid-sandbox",
       "--disable-dev-shm-usage",
+      "--disable-gpu",
     ],
   },
 });
