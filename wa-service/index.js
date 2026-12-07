@@ -9,16 +9,27 @@ if (!API_KEY) throw new Error("WA_API_KEY .env mein set nahi hai");
 
 let isReady = false;
 
+// const client = new Client({
+//   authStrategy: new LocalAuth({ dataPath: "./.wwebjs_auth" }),
+//   puppeteer: {
+//     headless: true,
+//     args: ["--no-sandbox", "--disable-setuid-sandbox"],
+//     executablePath: process.env.CHROME_PATH || undefined,
+//   },
+// });
+
 const client = new Client({
-  // Session ./.wwebjs_auth mein save hota hai, taake har bar QR scan na karna pare
   authStrategy: new LocalAuth({ dataPath: "./.wwebjs_auth" }),
   puppeteer: {
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
     executablePath: process.env.CHROME_PATH || undefined,
+    args: [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+    ],
   },
 });
-
 client.on("qr", (qr) => {
   console.log("WhatsApp se yeh QR scan karein (Linked Devices):");
   qrcode.generate(qr, { small: true });

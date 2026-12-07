@@ -64,7 +64,7 @@ cd ember-and-olive
 ```bash
 cd ember-and-olive
 npm install
-cp .env.example .env.local     # Windows: copy .env.example .env.local
+cp .env.example .env.local
 npm run dev
 ```
 
@@ -77,7 +77,7 @@ Open a second terminal:
 ```bash
 cd wa-service
 npm install
-cp .env.example .env           # Windows: copy .env.example .env
+cp .env.example .env
 npm start
 ```
 
@@ -106,25 +106,12 @@ Scan the QR code shown in the terminal from WhatsApp → Settings → Linked Dev
 
 Never commit `.env` or `.env.local` files. They are listed in `.gitignore`.
 
-## Customization
-
-- **Colors, fonts and motion:** Edit `src/theme/theme.ts` and `src/theme/fonts.ts`.
-- **Menu items, prices and images:** Edit `src/content/menu.ts`. Put images in `public/menu/` and reference them as `/menu/file-name.jpg`. Prices are in PKR.
-- **Restaurant details, hours and reviews:** Edit `src/content/restaurant.ts`.
-- **Hero and About images:** Replace the files in `public/menu/` with the same names, or update the `src` paths in `Hero.tsx` and `About.tsx`.
-
 ## Deployment
 
 - **Website:** Deploy the `ember-and-olive` folder to Vercel. Add the same variables from `.env.local` in the project settings, and set `WA_SERVICE_URL` to the public HTTPS URL of the WhatsApp service.
 - **WhatsApp service:** Deploy the `wa-service` folder to an always-on host such as a VPS, Railway or Render with a persistent disk, so the WhatsApp session is kept. Use a process manager such as `pm2` to restart it after crashes.
 
 Serverless platforms such as Vercel cannot run the WhatsApp service, because it must stay connected.
-
-## Notes
-
-- `whatsapp-web.js` is an unofficial library. Use a dedicated WhatsApp number and send only transactional messages, such as confirmations.
-- Gmail has a daily sending limit, which is enough for a small restaurant. For higher volume, use a custom domain with a transactional email service.
-- Orders and reservations are currently sent as notifications and are not stored in a database.
 
 ## Conclusion
 
