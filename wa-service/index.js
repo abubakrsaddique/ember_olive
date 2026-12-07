@@ -95,6 +95,114 @@
 //   console.log(`WA service running on http://localhost:${PORT}`);
 // });
 
+// require("dotenv").config();
+// const express = require("express");
+// const qrcode = require("qrcode-terminal");
+// const { Client, LocalAuth } = require("whatsapp-web.js");
+
+// const PORT = process.env.PORT || 4000;
+// const API_KEY = process.env.WA_API_KEY;
+// if (!API_KEY) throw new Error("WA_API_KEY Variables mein set nahi hai");
+
+// let isReady = false;
+
+// const client = new Client({
+//   authStrategy: new LocalAuth({ dataPath: "./.wwebjs_auth" }),
+//   authTimeoutMs: 120000,
+//   puppeteer: {
+//     headless: true,
+//     executablePath: process.env.CHROME_PATH || undefined,
+//     timeout: 120000,
+//     args: [
+//       "--no-sandbox",
+//       "--disable-setuid-sandbox",
+//       "--disable-dev-shm-usage",
+//       "--disable-gpu",
+//     ],
+//   },
+// });
+
+// client.on("qr", (qr) => {
+//   console.log("WhatsApp se yeh QR scan karein (Linked Devices):");
+//   qrcode.generate(qr, { small: true });
+// });
+
+// client.on("ready", () => {
+//   isReady = true;
+//   console.log("WhatsApp client ready ✅");
+// });
+
+// client.on("auth_failure", (msg) => {
+//   isReady = false;
+//   console.error("Auth failure:", msg);
+// });
+
+// client.on("disconnected", (reason) => {
+//   isReady = false;
+//   console.error("Disconnected:", reason, "- dobara start ho raha hai");
+//   client.destroy().finally(() => start());
+// });
+
+// function start() {
+//   console.log("WhatsApp client start ho raha hai...");
+//   client.initialize().catch((err) => {
+//     isReady = false;
+//     console.error(
+//       "Initialize failed, 15 sec baad dobara try hoga:",
+//       err.message,
+//     );
+//     setTimeout(start, 15000);
+//   });
+// }
+
+// const app = express();
+// app.use(express.json());
+
+// app.get("/", (_req, res) => {
+//   res.send("Ember & Olive WA service is running");
+// });
+
+// app.get("/health", (_req, res) => {
+//   res.json({ ready: isReady });
+// });
+
+// app.post("/send", async (req, res) => {
+//   if (req.headers["x-api-key"] !== API_KEY) {
+//     return res.status(401).json({ ok: false, error: "Unauthorized" });
+//   }
+//   if (!isReady) {
+//     return res.status(503).json({ ok: false, error: "WhatsApp not ready" });
+//   }
+
+//   const { to, message } = req.body ?? {};
+//   const digits = String(to ?? "").replace(/\D/g, "");
+
+//   if (!digits || !message) {
+//     return res
+//       .status(400)
+//       .json({ ok: false, error: "to aur message zaroori hain" });
+//   }
+
+//   try {
+//     const numberId = await client.getNumberId(digits);
+//     if (!numberId) {
+//       return res
+//         .status(404)
+//         .json({ ok: false, error: "Number WhatsApp par nahi hai" });
+//     }
+//     await client.sendMessage(numberId._serialized, message);
+//     res.json({ ok: true });
+//   } catch (err) {
+//     console.error("Send error:", err);
+//     res.status(500).json({ ok: false, error: String(err) });
+//   }
+// });
+
+// app.listen(PORT, "0.0.0.0", () => {
+//   console.log(`WA service running on port ${PORT}`);
+// });
+
+// start();
 require("dotenv").config();
 const express = require("express");
 const qrcode = require("qrcode-terminal");
@@ -122,6 +230,11 @@ const client = new Client({
   },
 });
 
+function restartContainer(reason) {
+  console.error(reason, "- container restart ho raha hai");
+  setTimeout(() => process.exit(1), 2000);
+}
+
 client.on("qr", (qr) => {
   console.log("WhatsApp se yeh QR scan karein (Linked Devices):");
   qrcode.generate(qr, { small: true });
@@ -134,24 +247,19 @@ client.on("ready", () => {
 
 client.on("auth_failure", (msg) => {
   isReady = false;
-  console.error("Auth failure:", msg);
+  restartContainer(`Auth failure: ${msg}`);
 });
 
 client.on("disconnected", (reason) => {
   isReady = false;
-  console.error("Disconnected:", reason, "- dobara start ho raha hai");
-  client.destroy().finally(() => start());
+  restartContainer(`Disconnected: ${reason}`);
 });
 
 function start() {
   console.log("WhatsApp client start ho raha hai...");
   client.initialize().catch((err) => {
     isReady = false;
-    console.error(
-      "Initialize failed, 15 sec baad dobara try hoga:",
-      err.message,
-    );
-    setTimeout(start, 15000);
+    restartContainer(`Initialize failed: ${err.message}`);
   });
 }
 
